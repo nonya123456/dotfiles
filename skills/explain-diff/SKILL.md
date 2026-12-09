@@ -1,6 +1,6 @@
 ---
 name: explain-diff
-description: Use when the user asks for a rich explanation of a code change, diff, branch, or PR. Publishes it as a Claude Artifact.
+description: Use when the user asks for a rich explanation of a code change, diff, branch, or PR. Publishes it as a Claude Artifact when possible, otherwise produces a local HTML file.
 ---
 
 # Explain Diff
@@ -16,9 +16,12 @@ It should have these sections:
 
 Format:
 
-- Publish it as a Claude Artifact with the Artifact tool, following that tool's own setup steps (its quickstart and design guidance) before writing the page. Write the page as a single self-contained HTML file with inline CSS and JavaScript, in your scratchpad directory (or a temp directory if there is none), never inside the code repo. Make the whole thing one long page with section headers and a table of contents. Don't use tabs for the top-level structure. It should read well on a phone.
-- Give the page a short `<title>` naming the change, and a one-sentence `description` on publish. When you're done, give me the artifact's link.
-- If I ask for changes to an explanation you published in this conversation, republish from the same file path so the link stays the same.
+- Write the page as a single self-contained HTML file with inline CSS and JavaScript. Make the whole thing one long page with section headers and a table of contents. Don't use tabs for the top-level structure. It should read well on a phone. Give the page a short `<title>` naming the change.
+- Save the file outside the code repo: in your scratchpad directory if you have one, otherwise `/tmp`. The filename must start with today's date in `YYYY-MM-DD-` format, e.g. `/tmp/2026-01-12-explanation-<slug>.html`.
+- Publishing:
+  - If a Claude Artifact publishing tool is available, follow that tool's own setup steps (its quickstart and design guidance) before writing the page, then publish the file with a one-sentence `description`. When you're done, give me the artifact's link.
+  - If no artifact tool is available, or publishing fails, don't retry another way: give me the HTML file's path instead.
+- If I ask for changes to an explanation you made in this conversation, edit the same file and republish it to the same artifact so the link stays the same (or just update the file, in the fallback case).
 - Please write with the clarity and flow of Martin Kleppmann, making it engaging and written in classic style. Transitions between sections should be smooth.
 - Some tips on diagrams. Ideally, you should pick a small number of diagram families that can be reused throughout the explanation to explain various cases. Some useful kinds of diagrams:
   - A very simplified version of the UI that the user sees in the app, to explain UI changes.
@@ -27,5 +30,5 @@ Format:
   - For code blocks, always use `<pre>` tags. If you use a custom styled div instead, it **must** have
     `white-space: pre-wrap` in its CSS, or the browser will collapse all newlines into a single line.
     Escape `&`, `<` and `>` inside code blocks, or generics like `Vec<T>` are parsed as HTML tags and vanish.
-    Before publishing, scan each code block in the HTML source and confirm both.
+    Before publishing or handing over the file, scan each code block in the HTML source and confirm both.
 - Use callouts for key concepts or definitions, important edge cases, etc.
