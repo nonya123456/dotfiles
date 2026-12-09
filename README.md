@@ -30,6 +30,12 @@ claude plugin install dotfiles@nonya-dotfiles
 
 For auto-update: `/plugin` → Marketplaces → `nonya-dotfiles` → Enable auto-update.
 
+Or as an [Antigravity](https://antigravity.google/docs/plugins) plugin:
+
+```sh
+agy plugin install https://github.com/nonya123456/dotfiles
+```
+
 Or with [`skills`](https://github.com/vercel-labs/skills):
 
 ```sh

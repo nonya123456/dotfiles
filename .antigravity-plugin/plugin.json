@@ -1,0 +1,9 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "dotfiles",
+  "displayName": "nonya's dotfiles",
+  "version": "1.0.0",
+  "description": "Personal skills",
+  "author": { "name": "nonya123456" },
+  "repository": "https://github.com/nonya123456/dotfiles"
+}
