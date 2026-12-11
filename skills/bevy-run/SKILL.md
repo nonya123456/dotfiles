@@ -15,13 +15,16 @@ Read the `justfile` / `Makefile` / `.cargo/config.toml` and `Cargo.toml` first, 
 
 ```bash
 cargo run <project features> > <log> 2>&1 &     # with Bash run_in_background, or ( … & ) in a script
-until grep -q "Creating new window" <log>; do sleep 0.1; done
+for _ in $(seq 6000); do                         # window, build error or panic; give up after 10 min
+  grep -qE 'Creating new window|^error|panicked' <log> && break; sleep 0.1
+done
+grep -q "Creating new window" <log> || { echo "no window; read <log>" >&2; exit 1; }
 sleep 3                                          # let assets load and the scene settle
 # … screenshots, observations …
 pkill -x <binary>
 ```
 
-macOS has no `timeout`; poll the log as above instead of sleeping a guessed amount. If the log shows `error[E…]` or `could not compile`, the build failed; read it rather than waiting for a window.
+macOS has no `timeout`; poll the log as above instead of sleeping a guessed amount. If the loop ends without a window, the build failed (`error[E…]`, `could not compile`) or the game panicked; read the log rather than waiting longer.
 
 ## Screenshot the game window
 
@@ -41,8 +44,11 @@ If the project already adds `bevy::remote::RemotePlugin` and `bevy::remote::http
 
 ```bash
 brp() { curl -s 127.0.0.1:15702 -d "{\"jsonrpc\":\"2.0\",\"id\":0,\"method\":\"$1\",\"params\":${2:-null}}"; echo; }
-until [ -n "$(brp rpc.discover)" ]; do sleep 0.1; done   # empty until the server is up
+for _ in $(seq 300); do [ -n "$(brp rpc.discover)" ] && break; sleep 0.1; done   # empty until the server is up
+[ -n "$(brp rpc.discover)" ] || { echo "no BRP server on 15702" >&2; exit 1; }
 ```
+
+Run this once the window is up. If it reports no server, the project doesn't add BRP (or not with the features you ran); use "Trying values".
 
 | Call | Effect |
 | --- | --- |

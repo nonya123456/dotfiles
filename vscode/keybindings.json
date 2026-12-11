@@ -84,10 +84,6 @@
     },
     {
         "key": "cmd+'",
-        "command": "workbench.view.extension.codexViewContainer"
-    },
-    {
-        "key": "cmd+'",
         "command": "workbench.action.toggleMaximizedPanel"
     },
     {

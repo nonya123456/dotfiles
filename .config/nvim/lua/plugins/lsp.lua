@@ -111,8 +111,13 @@ return {
           'typescript.tsx',
           'vue',
         },
-        root_markers = { 'package.json' },
-        single_file_support = false,
+        -- Only attach inside a package; lspconfig's own root_dir falls back to the cwd.
+        root_dir = function(bufnr, on_dir)
+          local root = vim.fs.root(bufnr, 'package.json')
+          if root then
+            on_dir(root)
+          end
+        end,
       },
 
       -- Special Lua Config, as recommended by neovim help docs
@@ -148,9 +153,15 @@ return {
       },
     }
 
-    -- Formatters/linters (not LSP servers) to install via Mason.
+    -- Mason packages outside `servers`: conform's formatters and ts_ls's Vue plugin.
+    -- gdscript-formatter is installed manually (see README) so nvim and the skills share one binary.
     local tools = {
-      'stylua', -- Used to format Lua code
+      'stylua',
+      'rubyfmt',
+      'cmakelang', -- provides cmake_format
+      'taplo',
+      'jq',
+      'vue-language-server',
     }
 
     -- Ensure the servers and tools above are installed. Run :Mason to manage manually.

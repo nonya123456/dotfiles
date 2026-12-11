@@ -97,7 +97,7 @@ func _init() -> void:
 	quit(ProjectSettings.save())
 ```
 
-**Run the game windowed** in the background: `godot --path <project> --resolution 1280x720`. Use `--headless` only if you won't need screenshots, because headless renders nothing. Poll `nc -z 127.0.0.1 7777` until the port is up.
+**Run the game windowed** in the background: `godot --path <project> --resolution 1280x720`. Use `--headless` only if you won't need screenshots, because headless renders nothing. Poll until the port is up, giving up after 30 s: `for _ in $(seq 300); do nc -z 127.0.0.1 7777 && break; sleep 0.1; done`. If it never comes up, read the game's output: the game may have exited, or the autoload failed to load.
 
 **Play** by sending commands with `send.sh '<expr>'`:
 

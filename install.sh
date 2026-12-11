@@ -6,15 +6,14 @@ DOTFILES="$HOME/dotfiles"
 link() {
     local src="$DOTFILES/$1"
     local dst="$HOME/${2:-$1}"
-    local dir
-    dir="$(dirname "$dst")"
 
-    if [ -L "$dir" ]; then
-        rm -f "$dir"
+    mkdir -p "$(dirname "$dst")"
+    if [ -e "$dst" ] && [ ! -L "$dst" ]; then
+        local backup
+        backup="$dst.bak.$(date +%Y%m%d%H%M%S)"
+        mv "$dst" "$backup"
+        echo "Backed up ${2:-$1} to $backup"
     fi
-
-    mkdir -p "$dir"
-    rm -rf "$dst"
     ln -sfn "$src" "$dst"
     echo "Linked ${2:-$1}"
 }
