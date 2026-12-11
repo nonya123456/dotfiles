@@ -1,6 +1,6 @@
 ---
 name: format-glsl
-description: Formats GLSL shader files (.glsl, .vert, .frag, .comp — e.g. Godot compute shaders with a #[compute] header) using clang-format and the project's .clang-format. Use this skill any time you finish creating or editing a GLSL file in a project that has a .clang-format — formatting after every shader edit is the project's standing convention, not an optional cleanup step.
+description: "Formats GLSL shader files (.glsl, .vert, .frag, .comp — e.g. Godot compute shaders with a #[compute] header) using clang-format and the project's .clang-format. Use this skill any time you finish creating or editing a GLSL file in a project that has a .clang-format — formatting after every shader edit is the project's standing convention, not an optional cleanup step."
 ---
 
 ## Task

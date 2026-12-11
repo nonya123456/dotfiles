@@ -33,7 +33,7 @@ For anything that inspects or changes project state, write a script to a temp fi
 - **The startup banner shares stdout with your `print()`.** Print the result as one marked line, `print("<<<OUT>>>" + JSON.stringify(data))`, then grep that line out instead of parsing all of stdout.
 - To pass input, use an env var (`IN='{"k":1}' godot ... --script x.gd`, read with `OS.get_environment("IN")`) or args after `++` (`OS.get_cmdline_user_args()`).
 - **Read optional input fields null-safely.** Assigning a JSON `null` to a typed `String` is a runtime error, and on macOS that error path can hang headless Godot forever. Use `var v = d.get("k"); var s: String = v if v is String else ""`. If a run hangs, bisect the script before suspecting the OS.
-- Format any `.gd` you write with `gdscript-formatter <file>` if it is installed.
+- Format any `.gd` you write with `gdscript-formatter --reorder-code <file>` if it is installed.
 
 Look up a class's properties (no project needed) before setting them:
 
@@ -86,7 +86,7 @@ After any write, re-read the file and confirm the change landed and the uid head
 
 ## Playtesting a running game
 
-A `--script` run is a separate process and can't touch a running game. To play the game, install [`debug_console.gd`](debug_console.gd) as an autoload. It listens on `127.0.0.1:7777` (debug builds only) and evaluates each line it receives as a GDScript `Expression`, with the console node as `self`. Send lines with [`send.sh`](send.sh), which prints one JSON reply (`{"ok": true, "result": ...}` or `{"ok": false, "error": ...}`).
+A `--script` run is a separate process and can't touch a running game. To play the game, install [`debug_console.gd`](debug_console.gd) as an autoload. It listens on `127.0.0.1:7777` (debug builds only; `GODOT_CONSOLE_PORT` in the game's environment picks another port) and evaluates each line it receives as a GDScript `Expression`, with the console node as `self`. Send lines with [`send.sh`](send.sh), which prints one JSON reply (`{"ok": true, "result": ...}` or `{"ok": false, "error": ...}`).
 
 **Install it once** (ask first, since it adds a file and an autoload to the user's project). Copy `debug_console.gd` into the project, then register it through Godot's writer so `project.godot` gets a clean diff:
 
@@ -96,6 +96,8 @@ func _init() -> void:
 	ProjectSettings.set_setting("autoload/DebugConsole", "*res://debug_console.gd")
 	quit(ProjectSettings.save())
 ```
+
+**Check the port is free first**: `nc -z 127.0.0.1 7777` must fail. A game the user started from the editor loads the console too; yours would then fail to listen (its output shows `DebugConsole: cannot listen`) while `send.sh` silently drives theirs. If the port is taken, set `GODOT_CONSOLE_PORT=7778` for both the game and every `send.sh` call.
 
 **Run the game windowed** in the background: `godot --path <project> --resolution 1280x720`. Use `--headless` only if you won't need screenshots, because headless renders nothing. Poll until the port is up, giving up after 30 s: `for _ in $(seq 300); do nc -z 127.0.0.1 7777 && break; sleep 0.1; done`. If it never comes up, read the game's output: the game may have exited, or the autoload failed to load.
 
@@ -112,7 +114,7 @@ func _init() -> void:
 | `shot()` | Save a screenshot and return its absolute path; open it with Read to see the frame |
 | `get_tree().change_scene_to_file("res://level2.tscn")` | Any other engine call works too |
 
-Replies for `press`/`wait` arrive only after the time passes, so a sequence of `send.sh` calls plays out in real time without shell sleeps. Use bash's `/dev/tcp` as `send.sh` does; macOS `nc` disconnects when its input ends and never waits for a delayed reply.
+Replies for `press`/`wait` arrive only after the time passes, so a sequence of `send.sh` calls plays out in real time without shell sleeps. `send.sh` gives up after 60 s; set `GODOT_CONSOLE_TIMEOUT` (whole seconds) above any longer `press`/`wait`. Use bash's `/dev/tcp` as `send.sh` does; macOS `nc` disconnects when its input ends and never waits for a delayed reply.
 
 A good playtest loop: list the actions, screenshot, do one thing, read the state that should have changed, screenshot again, and report what you saw against what you expected. Kill the game process when done.
 

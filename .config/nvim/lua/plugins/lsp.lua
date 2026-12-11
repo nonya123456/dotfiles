@@ -111,10 +111,12 @@ return {
           'typescript.tsx',
           'vue',
         },
-        -- Only attach inside a package; lspconfig's own root_dir falls back to the cwd.
+        -- Only attach inside a package, and not in a Deno project; lspconfig's own root_dir
+        -- falls back to the cwd.
         root_dir = function(bufnr, on_dir)
           local root = vim.fs.root(bufnr, 'package.json')
-          if root then
+          local deno_root = vim.fs.root(bufnr, { 'deno.json', 'deno.jsonc', 'deno.lock' })
+          if root and not (deno_root and #deno_root >= #root) then
             on_dir(root)
           end
         end,

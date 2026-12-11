@@ -1,6 +1,6 @@
 #!/bin/bash
 
-DOTFILES="$HOME/dotfiles"
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # link <src> [dst]
 link() {
@@ -18,6 +18,13 @@ link() {
     echo "Linked ${2:-$1}"
 }
 
+# link_vscode <user dir relative to $HOME>: only when VS Code is installed
+link_vscode() {
+    [ -d "$HOME/$1" ] || return 0
+    link "vscode/settings.json" "$1/settings.json"
+    link "vscode/keybindings.json" "$1/keybindings.json"
+}
+
 case "$(uname -s)" in
     Darwin*)
         link ".config/alacritty/darwin" ".config/alacritty"
@@ -26,6 +33,7 @@ case "$(uname -s)" in
         link ".config/nvim"
         link ".config/tmux"
         link ".vimrc"
+        link_vscode "Library/Application Support/Code/User"
         ;;
     Linux*)
         link ".config/alacritty/linux" ".config/alacritty"
@@ -34,6 +42,7 @@ case "$(uname -s)" in
         link ".config/nvim"
         link ".config/tmux"
         link ".vimrc"
+        link_vscode ".config/Code/User"
         ;;
 esac
 

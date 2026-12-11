@@ -68,7 +68,6 @@
     "claudeCode.preferredLocation": "sidebar",
     "zig.path": "zig",
     "zig.zls.enabled": "on",
-    "zig.zls.builtinPath": "/Users/nonya/.zvm/bin/zls",
     "[javascript]": {
         "editor.defaultFormatter": "vscode.typescript-language-features"
     },
