@@ -1,6 +1,6 @@
 ---
 name: g
-description: Finish the current work — run Comment Sicko over the comments in the uncommitted diff, apply everything it finds, then commit and push. Only when the user types /g.
+description: Finish the current work — run Comment Sicko over the comments in the uncommitted diff, apply everything it finds, then commit and push. Use when asked to commit and push.
 allowed-tools: Bash(git *), Agent, Read, Edit, Skill
 ---
 
