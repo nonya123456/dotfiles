@@ -29,6 +29,32 @@ Or as an [Antigravity](https://antigravity.google/docs/plugins) plugin:
 agy plugin install https://github.com/nonya123456/dotfiles
 ```
 
+Or as a [Codex plugin](https://developers.openai.com/codex/plugins/build) using the same `skills/` directory. Use a Codex CLI with `codex plugin add`. No dotfiles install script is needed.
+
+```sh
+codex plugin marketplace add nonya123456/dotfiles
+codex plugin add dotfiles@nonya-dotfiles
+codex plugin list
+```
+
+Start a new Codex session and try `$dotfiles:explain-diff` on a change. To update the GitHub install, run both commands and start a new session:
+
+```sh
+codex plugin marketplace upgrade nonya-dotfiles
+codex plugin add dotfiles@nonya-dotfiles
+```
+
+To test unpublished changes instead, run these commands from the checkout. Keep the local marketplace directory in place. Codex caches the plugin root, so copy only the package files:
+
+```sh
+market=$(mktemp -d)
+mkdir -p "$market/.agents/plugins"
+cp .agents/plugins/marketplace.json "$market/.agents/plugins/"
+cp -R plugin.json skills "$market/"
+codex plugin marketplace add "$market"
+codex plugin add dotfiles@nonya-dotfiles
+```
+
 Or with [`skills`](https://github.com/vercel-labs/skills):
 
 ```sh

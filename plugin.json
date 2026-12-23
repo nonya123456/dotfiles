@@ -1,0 +1,7 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "dotfiles",
+  "version": "1.0.0",
+  "description": "Nonya's skills for Git, code review, formatting, Godot and Bevy",
+  "repository": "https://github.com/nonya123456/dotfiles"
+}
